@@ -51,11 +51,13 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Animated orbs */
 .orb {
-  position: absolute;
+  position: fixed;
   border-radius: 50%;
   filter: blur(80px);
   opacity: 0.4;
   animation: float 20s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .orb-1 {
