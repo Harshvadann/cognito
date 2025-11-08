@@ -282,11 +282,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer {
-  padding: 3rem 2rem;
+  padding: 3rem 2rem 2rem;
   text-align: center;
   border-top: 2px solid rgba(139, 92, 246, 0.2);
   margin-top: 3rem;
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
 }
 
