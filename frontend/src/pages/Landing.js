@@ -64,14 +64,24 @@ export default function Landing() {
       
       {/* Top Navigation */}
       <nav className="top-nav">
-        <button onClick={() => setAboutOpen(true)} className="nav-link" data-testid="footer-link-about">
-          About
-        </button>
-        <button onClick={() => setPrivacyOpen(true)} className="nav-link" data-testid="footer-link-privacy">
-          Privacy
-        </button>
-        <button onClick={() => setContactOpen(true)} className="nav-link" data-testid="footer-link-contact">
-          Contact
+        <div className="nav-left">
+          <button onClick={() => setAboutOpen(true)} className="nav-link" data-testid="footer-link-about">
+            About
+          </button>
+          <button onClick={() => setPrivacyOpen(true)} className="nav-link" data-testid="footer-link-privacy">
+            Privacy
+          </button>
+          <button onClick={() => setContactOpen(true)} className="nav-link" data-testid="footer-link-contact">
+            Contact
+          </button>
+        </div>
+        
+        <button 
+          className="nav-cta-button" 
+          onClick={() => navigate('/chat')}
+          data-testid="start-chatting-button"
+        >
+          Let's Explore AI ✨
         </button>
       </nav>
       
