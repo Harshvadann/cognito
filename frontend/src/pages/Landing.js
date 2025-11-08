@@ -93,6 +93,9 @@ export default function Landing() {
             ))}
           </div>
 
+        </section>
+
+        <div className="cta-section">
           <button 
             className="cta-button" 
             onClick={() => navigate('/chat')}
@@ -101,7 +104,7 @@ export default function Landing() {
             <span className="cta-text">Let's Explore AI ✨</span>
             <span className="cta-glow"></span>
           </button>
-        </section>
+        </div>
 
         <footer className="footer" data-testid="landing-footer">
           <div className="footer-links">
