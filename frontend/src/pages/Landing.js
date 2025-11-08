@@ -111,9 +111,6 @@ export default function Landing() {
             <button onClick={() => setPrivacyOpen(true)} className="footer-link" data-testid="footer-link-privacy">
               Privacy
             </button>
-            <a href="https://github.com" className="footer-link" data-testid="footer-link-github" target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
             <button onClick={() => setContactOpen(true)} className="footer-link" data-testid="footer-link-contact">
               Contact
             </button>
