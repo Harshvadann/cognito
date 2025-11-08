@@ -323,48 +323,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer {
-  padding: 2rem 2rem 2rem;
+  padding: 2rem;
   text-align: center;
   background: transparent;
-}
-
-.footer-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 2rem;
-}
-
-.footer-link {
-  color: white;
-  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-  border: none;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  position: relative;
-  padding: 0.9rem 2.5rem;
-  border-radius: 50px;
-  min-width: 130px;
-  text-align: center;
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
-}
-
-.footer-link:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 12px 32px rgba(139, 92, 246, 0.5);
-  background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
 }
 
 .footer-copyright {
   color: #94a3b8;
   font-size: 0.9rem;
   font-weight: 500;
-  margin-top: 1rem;
 }
 
 /* Modal Styles */
