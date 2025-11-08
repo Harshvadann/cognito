@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Search, Plus, Send, Paperclip, Trash2, Download, Home } from 'lucide-react';
+import { Search, Plus, Send, Paperclip, Trash2, Download, Home, Mic, MicOff, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,19 @@ import { useNavigate } from 'react-router-dom';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const QUOTES = [
+  { text: "The best way to predict the future is to invent it.", author: "Alan Kay" },
+  { text: "Intelligence is the ability to adapt to change.", author: "Stephen Hawking" },
+  { text: "Artificial intelligence is the new electricity.", author: "Andrew Ng" },
+  { text: "The question is not whether machines think but whether men do.", author: "B.F. Skinner" },
+  { text: "AI is probably the most important thing humanity has ever worked on.", author: "Sundar Pichai" },
+  { text: "The development of AI is as fundamental as the creation of the internet.", author: "Bill Gates" },
+  { text: "Machine learning will automate jobs, but also create new opportunities.", author: "Dave Waters" },
+  { text: "The real problem is not whether machines think but whether men do.", author: "Burrhus Frederic Skinner" },
+  { text: "Success in creating AI would be the biggest event in human history.", author: "Stephen Hawking" },
+  { text: "AI doesn't have to be evil to destroy humanity – if AI has a goal and humanity just happens to be in the way.", author: "Elon Musk" }
+];
+
 export default function Chat() {
   const navigate = useNavigate();
   const [conversations, setConversations] = useState([]);
@@ -21,6 +34,8 @@ export default function Chat() {
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentQuote, setCurrentQuote] = useState(QUOTES[0]);
+  const [isListening, setIsListening] = useState(false);
   
   // Settings
   const [memoryEnabled, setMemoryEnabled] = useState(true);
@@ -31,6 +46,7 @@ export default function Chat() {
   
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -42,14 +58,69 @@ export default function Chat() {
 
   useEffect(() => {
     loadConversations();
+    
+    // Random quote on load
+    setCurrentQuote(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
+    
+    // Change quote every 30 seconds
+    const quoteInterval = setInterval(() => {
+      setCurrentQuote(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
+    }, 30000);
+    
+    // Initialize Speech Recognition
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US';
+      
+      recognitionRef.current.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        setInputMessage(transcript);
+        toast.success('Voice captured successfully!');
+      };
+      
+      recognitionRef.current.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        toast.error('Voice recognition failed. Please try again.');
+        setIsListening(false);
+      };
+      
+      recognitionRef.current.onend = () => {
+        setIsListening(false);
+      };
+    }
+    
+    return () => {
+      clearInterval(quoteInterval);
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
   }, []);
+
+  const toggleVoiceInput = () => {
+    if (!recognitionRef.current) {
+      toast.error('Voice input not supported in your browser');
+      return;
+    }
+    
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+      toast.info('Listening... Speak now');
+    }
+  };
 
   const loadConversations = async () => {
     try {
       const response = await axios.get(`${API}/conversations`);
       setConversations(response.data);
       
-      // Auto-select first conversation if none selected
       if (!activeConversation && response.data.length > 0) {
         loadConversation(response.data[0].id);
       }
@@ -65,7 +136,6 @@ export default function Chat() {
       setActiveConversation(response.data.conversation);
       setMessages(response.data.messages.filter(msg => msg.role !== 'system'));
       
-      // Load settings from conversation
       const conv = response.data.conversation;
       setMemoryEnabled(conv.memory_enabled);
       setTemperature(conv.temperature);
@@ -233,13 +303,14 @@ export default function Chat() {
         <div className="sidebar-header">
           <div className="logo" style={{ cursor: 'pointer' }} onClick={() => navigate('/')} data-testid="logo-home-button">
             <Home size={20} style={{ display: 'inline', marginRight: '8px' }} />
-            Cognito
+            <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent font-bold">
+              Cognito
+            </span>
           </div>
           
           <Button
             onClick={createNewConversation}
-            className="w-full"
-            style={{ background: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)', border: 'none' }}
+            className="w-full new-conversation-btn"
             data-testid="new-conversation-button"
           >
             <Plus size={18} style={{ marginRight: '8px' }} />
@@ -254,7 +325,7 @@ export default function Chat() {
                 left: '12px', 
                 top: '50%', 
                 transform: 'translateY(-50%)',
-                color: '#64748b'
+                color: '#8b5cf6'
               }} 
             />
             <Input
@@ -262,6 +333,7 @@ export default function Chat() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ paddingLeft: '40px' }}
+              className="search-input"
               data-testid="conversation-search-input"
             />
           </div>
@@ -279,7 +351,8 @@ export default function Chat() {
               <Trash2 
                 size={16} 
                 onClick={(e) => deleteConversation(conv.id, e)}
-                style={{ cursor: 'pointer', color: '#ef4444', flexShrink: 0 }}
+                style={{ cursor: 'pointer', flexShrink: 0 }}
+                className="delete-icon"
                 data-testid={`delete-conversation-${conv.id}`}
               />
             </div>
@@ -289,23 +362,29 @@ export default function Chat() {
 
       {/* Main Chat Area */}
       <div className="chat-main" data-testid="chat-main">
+        {/* Quote Banner */}
+        <div className="quote-banner">
+          <Sparkles size={18} className="quote-icon" />
+          <div className="quote-content">
+            <p className="quote-text">"{currentQuote.text}"</p>
+            <p className="quote-author">— {currentQuote.author}</p>
+          </div>
+        </div>
+        
         <div className="chat-header">
           <h2 className="chat-title" data-testid="chat-header-title">
-            {activeConversation?.title || 'Select a conversation'}
+            <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+              {activeConversation?.title || 'Select a conversation'}
+            </span>
           </h2>
         </div>
         
         <div className="chat-messages" data-testid="chat-messages-container">
           {messages.length === 0 && !isLoading && (
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              height: '100%',
-              color: '#64748b',
-              fontSize: '1.1rem'
-            }}>
-              Start a conversation with Cognito
+            <div className="empty-state">
+              <div className="empty-icon">💬</div>
+              <p className="empty-text">Start a conversation with Cognito</p>
+              <p className="empty-subtext">Ask anything, upload files, or use voice input</p>
             </div>
           )}
           
@@ -315,7 +394,7 @@ export default function Chat() {
               className={`message ${msg.role}`}
               data-testid={`message-${msg.role}-${index}`}
             >
-              <div className="message-avatar">
+              <div className={`message-avatar ${msg.role}`}>
                 {msg.role === 'user' ? '👤' : '🤖'}
               </div>
               <div className="message-content">
@@ -329,7 +408,7 @@ export default function Chat() {
           
           {isLoading && (
             <div className="message assistant" data-testid="typing-indicator">
-              <div className="message-avatar">🤖</div>
+              <div className="message-avatar assistant">🤖</div>
               <div className="message-content">
                 <div className="message-bubble">
                   <div className="typing-indicator">
@@ -396,8 +475,19 @@ export default function Chat() {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={!activeConversation}
                 data-testid="attach-file-button"
+                title="Upload file"
               >
                 <Paperclip size={20} />
+              </button>
+              
+              <button
+                className={`icon-button ${isListening ? 'listening' : ''}`}
+                onClick={toggleVoiceInput}
+                disabled={!activeConversation}
+                data-testid="voice-input-button"
+                title="Voice input"
+              >
+                {isListening ? <MicOff size={20} /> : <Mic size={20} />}
               </button>
               
               <button
@@ -405,6 +495,7 @@ export default function Chat() {
                 onClick={sendMessage}
                 disabled={!activeConversation || !inputMessage.trim() || isLoading}
                 data-testid="send-message-button"
+                title="Send message"
               >
                 <Send size={20} />
               </button>
@@ -415,7 +506,11 @@ export default function Chat() {
 
       {/* Right Settings Panel */}
       <div className="settings-panel" data-testid="settings-panel">
-        <h3 className="panel-title">Settings</h3>
+        <h3 className="panel-title">
+          <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            Settings
+          </span>
+        </h3>
         
         <div className="setting-item">
           <Label className="setting-label">
@@ -426,7 +521,7 @@ export default function Chat() {
               data-testid="memory-toggle"
             />
           </Label>
-          <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
+          <p className="setting-description">
             Remember conversation context
           </p>
         </div>
@@ -442,9 +537,10 @@ export default function Chat() {
             min={0}
             max={1}
             step={0.1}
+            className="custom-slider"
             data-testid="temperature-slider"
           />
-          <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
+          <p className="setting-description">
             Higher = more creative
           </p>
         </div>
@@ -460,9 +556,10 @@ export default function Chat() {
             min={100}
             max={4000}
             step={100}
+            className="custom-slider"
             data-testid="max-tokens-slider"
           />
-          <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>
+          <p className="setting-description">
             Response length limit
           </p>
         </div>
@@ -470,7 +567,7 @@ export default function Chat() {
         <div className="setting-item">
           <Label className="setting-label">Provider</Label>
           <Select value={selectedProvider} onValueChange={setSelectedProvider}>
-            <SelectTrigger data-testid="provider-select-trigger">
+            <SelectTrigger data-testid="provider-select-trigger" className="custom-select">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -484,7 +581,7 @@ export default function Chat() {
         <div className="setting-item">
           <Label className="setting-label">Model</Label>
           <Select value={selectedModel} onValueChange={setSelectedModel}>
-            <SelectTrigger data-testid="model-select-trigger">
+            <SelectTrigger data-testid="model-select-trigger" className="custom-select">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -504,7 +601,7 @@ export default function Chat() {
         <div className="setting-item">
           <Button
             onClick={() => exportConversation('json')}
-            className="w-full"
+            className="w-full export-btn"
             variant="outline"
             disabled={!activeConversation}
             data-testid="export-json-button"
@@ -517,7 +614,7 @@ export default function Chat() {
         <div className="setting-item">
           <Button
             onClick={() => exportConversation('txt')}
-            className="w-full"
+            className="w-full export-btn"
             variant="outline"
             disabled={!activeConversation}
             data-testid="export-txt-button"
