@@ -106,31 +106,19 @@ export default function Landing() {
             ))}
           </div>
 
-        </section>
-
-        <div className="cta-section">
-          <button 
-            className="cta-button" 
-            onClick={() => navigate('/chat')}
-            data-testid="start-chatting-button"
-          >
-            <span className="cta-text">Let's Explore AI ✨</span>
-            <span className="cta-glow"></span>
-          </button>
-        </div>
-
-        <footer className="footer" data-testid="landing-footer">
-          <div className="footer-links">
-            <button onClick={() => setAboutOpen(true)} className="footer-link" data-testid="footer-link-about">
-              About
-            </button>
-            <button onClick={() => setPrivacyOpen(true)} className="footer-link" data-testid="footer-link-privacy">
-              Privacy
-            </button>
-            <button onClick={() => setContactOpen(true)} className="footer-link" data-testid="footer-link-contact">
-              Contact
+          <div className="cta-section">
+            <button 
+              className="cta-button" 
+              onClick={() => navigate('/chat')}
+              data-testid="start-chatting-button"
+            >
+              <span className="cta-text">Let's Explore AI ✨</span>
+              <span className="cta-glow"></span>
             </button>
           </div>
+        </section>
+
+        <footer className="footer" data-testid="landing-footer">
           <p className="footer-copyright">
             © 2025 Cognito. Built for students and developers.
           </p>
