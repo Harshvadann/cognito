@@ -62,6 +62,19 @@ export default function Landing() {
       <div className="orb orb-2" style={{ transform: `translate(${-scrollY * 0.2}px, ${scrollY * 0.3}px)` }} />
       <div className="orb orb-3" style={{ transform: `translate(${scrollY * 0.15}px, ${-scrollY * 0.25}px)` }} />
       
+      {/* Top Navigation */}
+      <nav className="top-nav">
+        <button onClick={() => setAboutOpen(true)} className="nav-link" data-testid="footer-link-about">
+          About
+        </button>
+        <button onClick={() => setPrivacyOpen(true)} className="nav-link" data-testid="footer-link-privacy">
+          Privacy
+        </button>
+        <button onClick={() => setContactOpen(true)} className="nav-link" data-testid="footer-link-contact">
+          Contact
+        </button>
+      </nav>
+      
       <div className="landing-content">
         <section className="hero-section" style={{ transform: `translateY(${scrollY * 0.5}px)` }}>
           <h1 className="hero-title" data-testid="hero-title">Cognito</h1>
