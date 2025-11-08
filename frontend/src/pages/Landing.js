@@ -98,7 +98,7 @@ export default function Landing() {
             onClick={() => navigate('/chat')}
             data-testid="start-chatting-button"
           >
-            <span className="cta-text">Start Chatting</span>
+            <span className="cta-text">Let's Explore AI ✨</span>
             <span className="cta-glow"></span>
           </button>
         </section>
