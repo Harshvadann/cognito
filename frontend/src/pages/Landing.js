@@ -242,25 +242,12 @@ export default function Landing() {
                 </div>
               </div>
               
-              <div className="contact-item">
-                <div className="contact-icon bg-gradient-to-br from-green-400 to-emerald-400">
-                  <MapPin size={20} />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-400 mb-1">Address</p>
-                  <p className="text-lg font-semibold text-green-400">
-                    Available for remote consultations
-                  </p>
-                </div>
-              </div>
             </div>
             
             <div className="mt-6 p-4 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 rounded-lg border border-cyan-500/20">
-              <p className="text-sm text-gray-300">
-                <span className="font-semibold text-cyan-400">Business Hours:</span><br />
-                Monday - Friday: 9:00 AM - 6:00 PM IST<br />
-                Saturday: 10:00 AM - 4:00 PM IST<br />
-                Sunday: Closed
+              <p className="text-sm text-gray-300 text-center">
+                <span className="font-semibold text-cyan-400">We're here to help!</span><br />
+                Feel free to reach out anytime via phone or email.
               </p>
             </div>
           </DialogDescription>
